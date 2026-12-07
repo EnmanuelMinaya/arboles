@@ -66,3 +66,7 @@ CLAUDE.md
 
 #docs
 /docs
+
+# Agent skills
+/.agents/
+/.claude/
