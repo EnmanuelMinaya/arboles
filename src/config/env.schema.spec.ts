@@ -71,4 +71,11 @@ describe('envSchema', () => {
       envSchema.safeParse({ ...valid, AUTH_THROTTLE_LIMIT: '0' }).success,
     ).toBe(false);
   });
+
+  it('defaults TRUST_PROXY_HOPS to 0 and coerces a string', () => {
+    expect(envSchema.parse(valid).TRUST_PROXY_HOPS).toBe(0);
+    expect(
+      envSchema.parse({ ...valid, TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS,
+    ).toBe(1);
+  });
 });
