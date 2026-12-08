@@ -33,3 +33,34 @@ jobs:
       - run: npm ci
       - run: npm run migration:run
       - run: npm run migration:check
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: tree_game
+          POSTGRES_USER: tree_game
+          POSTGRES_PASSWORD: tree_game
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tree_game -d tree_game"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://tree_game:tree_game@localhost:5432/tree_game
+      DATABASE_SSL: 'false'
+      JWT_SECRET: ci-test-secret-at-least-32-bytes-long-0123456789
+      GOOGLE_CLIENT_IDS: ci-android.apps.googleusercontent.com,ci-web.apps.googleusercontent.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run migration:run
+      - run: npm run test:e2e
