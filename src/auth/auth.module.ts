@@ -2,8 +2,13 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import type { Env } from '../config/env.schema.js';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { UsersModule } from '../users/users.module.js';
+import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
+import { GoogleIdTokenVerifier } from './google/google-id-token.verifier.js';
 import { JwtAuth } from './jwt-auth.provider.js';
+import { parseTtlToMs } from './parse-ttl.js';
 
 @Module({
   imports: [
@@ -17,8 +22,18 @@ import { JwtAuth } from './jwt-auth.provider.js';
         refreshToken: { ttl: config.get('AUTH_REFRESH_TTL', { infer: true }) },
       }),
     }),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => [
+        {
+          limit: config.get('AUTH_THROTTLE_LIMIT', { infer: true }),
+          ttl: parseTtlToMs(config.get('AUTH_THROTTLE_TTL', { infer: true })),
+        },
+      ],
+    }),
     UsersModule,
   ],
-  providers: [JwtAuth],
+  controllers: [AuthController],
+  providers: [JwtAuth, AuthService, GoogleIdTokenVerifier],
 })
 export class AuthModule {}
