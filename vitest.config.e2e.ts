@@ -20,6 +20,10 @@ export default defineConfig({
         'test-android.apps.googleusercontent.com,test-web.apps.googleusercontent.com',
       AUTH_ACCESS_TTL: '15m',
       AUTH_REFRESH_TTL: '60d',
+      // High so the shared app is never throttled; test/auth-throttle.e2e-spec.ts
+      // overrides it to 10 before loading its own app.
+      AUTH_THROTTLE_LIMIT: '1000',
+      AUTH_THROTTLE_TTL: '1m',
     },
   },
 });

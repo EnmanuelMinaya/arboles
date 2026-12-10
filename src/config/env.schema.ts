@@ -14,6 +14,9 @@ export const envSchema = z.looseObject({
     }),
   AUTH_ACCESS_TTL: z.string().min(1).default('15m'),
   AUTH_REFRESH_TTL: z.string().min(1).default('60d'),
+  AUTH_THROTTLE_LIMIT: z.coerce.number().int().positive().default(10),
+  AUTH_THROTTLE_TTL: z.string().min(1).default('1m'),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 });
 
 export type Env = z.infer<typeof envSchema>;

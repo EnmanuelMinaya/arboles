@@ -49,4 +49,33 @@ describe('envSchema', () => {
     expect(result.AUTH_ACCESS_TTL).toBe('5m');
     expect(result.AUTH_REFRESH_TTL).toBe('7d');
   });
+
+  it('applies the auth throttle defaults (10 per 1m)', () => {
+    const result = envSchema.parse(valid);
+    expect(result.AUTH_THROTTLE_LIMIT).toBe(10);
+    expect(result.AUTH_THROTTLE_TTL).toBe('1m');
+  });
+
+  it('coerces AUTH_THROTTLE_LIMIT from a string and keeps AUTH_THROTTLE_TTL', () => {
+    const result = envSchema.parse({
+      ...valid,
+      AUTH_THROTTLE_LIMIT: '1000',
+      AUTH_THROTTLE_TTL: '30s',
+    });
+    expect(result.AUTH_THROTTLE_LIMIT).toBe(1000);
+    expect(result.AUTH_THROTTLE_TTL).toBe('30s');
+  });
+
+  it('rejects a non-positive AUTH_THROTTLE_LIMIT', () => {
+    expect(
+      envSchema.safeParse({ ...valid, AUTH_THROTTLE_LIMIT: '0' }).success,
+    ).toBe(false);
+  });
+
+  it('defaults TRUST_PROXY_HOPS to 0 and coerces a string', () => {
+    expect(envSchema.parse(valid).TRUST_PROXY_HOPS).toBe(0);
+    expect(
+      envSchema.parse({ ...valid, TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS,
+    ).toBe(1);
+  });
 });

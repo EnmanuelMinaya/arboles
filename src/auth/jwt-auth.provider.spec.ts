@@ -28,14 +28,18 @@ describe('JwtAuth.validate', () => {
   });
 
   it('returns the user loaded by the token subject', async () => {
-    const user = { id: 'user-1' } as User;
+    const user = { id: '0b0f8a8e-1c2d-4e3f-8a9b-0c1d2e3f4a5b' } as User;
     findById.mockResolvedValue(user);
     const provider = await build();
 
-    await expect(provider.validate({ sub: 'user-1' } as never)).resolves.toBe(
-      user,
+    await expect(
+      provider.validate({
+        sub: '0b0f8a8e-1c2d-4e3f-8a9b-0c1d2e3f4a5b',
+      } as never),
+    ).resolves.toBe(user);
+    expect(findById).toHaveBeenCalledWith(
+      '0b0f8a8e-1c2d-4e3f-8a9b-0c1d2e3f4a5b',
     );
-    expect(findById).toHaveBeenCalledWith('user-1');
   });
 
   it('returns null when the user no longer exists', async () => {
@@ -43,7 +47,17 @@ describe('JwtAuth.validate', () => {
     const provider = await build();
 
     await expect(
-      provider.validate({ sub: 'gone' } as never),
+      provider.validate({
+        sub: '0b0f8a8e-1c2d-4e3f-8a9b-0c1d2e3f4a5b',
+      } as never),
     ).resolves.toBeNull();
+  });
+
+  it('returns null without querying when the subject is not a UUID', async () => {
+    const provider = await build();
+    await expect(
+      provider.validate({ sub: 'not-a-uuid' } as never),
+    ).resolves.toBeNull();
+    expect(findById).not.toHaveBeenCalled();
   });
 });
