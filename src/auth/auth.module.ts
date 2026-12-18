@@ -8,6 +8,7 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { GoogleIdTokenVerifier } from './google/google-id-token.verifier.js';
 import { JwtAuth } from './jwt-auth.provider.js';
+import { TypeOrmRefreshTokenStore } from './storage/typeorm-refresh-token.store.js';
 import { parseTtlToMs } from './parse-ttl.js';
 
 @Module({
@@ -34,6 +35,11 @@ import { parseTtlToMs } from './parse-ttl.js';
     UsersModule,
   ],
   controllers: [AuthController],
-  providers: [JwtAuth, AuthService, GoogleIdTokenVerifier],
+  providers: [
+    JwtAuth,
+    TypeOrmRefreshTokenStore,
+    AuthService,
+    GoogleIdTokenVerifier,
+  ],
 })
 export class AuthModule {}

@@ -1,5 +1,7 @@
 import { Achievement } from './achievement.entity.js';
 import { ProcessedVisitEvent } from './processed-visit-event.entity.js';
+import { RefreshTokenFamilyRevocation } from './refresh-token-family-revocation.entity.js';
+import { RefreshToken } from './refresh-token.entity.js';
 import { Species } from './species.entity.js';
 import { TreeReport } from './tree-report.entity.js';
 import { Tree } from './tree.entity.js';
@@ -11,6 +13,8 @@ export * from './enums.js';
 export {
   Achievement,
   ProcessedVisitEvent,
+  RefreshToken,
+  RefreshTokenFamilyRevocation,
   Species,
   Tree,
   TreeReport,
@@ -29,4 +33,6 @@ export const entities = [
   TreeReport,
   Achievement,
   UserAchievement,
+  RefreshToken,
+  RefreshTokenFamilyRevocation,
 ];
