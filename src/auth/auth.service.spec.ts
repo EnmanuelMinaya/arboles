@@ -1,5 +1,5 @@
 import { UnauthorizedException } from '@nestjs/common';
-import { TokenService } from '@nestjs/authentication';
+import { RefreshTokenError, TokenService } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
 import { UsersRepository } from '../users/users.repository.js';
 import { AuthService } from './auth.service.js';
@@ -86,5 +86,49 @@ describe('AuthService.signInWithGoogle', () => {
     );
     expect(users.upsertFromGoogle).not.toHaveBeenCalled();
     expect(tokenService.issue).not.toHaveBeenCalled();
+  });
+});
+
+describe('AuthService.refresh and logout', () => {
+  let service: AuthService;
+  const tokenService = { refresh: vi.fn(), revoke: vi.fn() };
+
+  beforeEach(async () => {
+    tokenService.refresh.mockReset();
+    tokenService.revoke.mockReset();
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        { provide: GoogleIdTokenVerifier, useValue: {} },
+        { provide: UsersRepository, useValue: {} },
+        { provide: TokenService, useValue: tokenService },
+      ],
+    }).compile();
+    service = moduleRef.get(AuthService);
+  });
+
+  it('refresh returns only the token pair', async () => {
+    tokenService.refresh.mockResolvedValue({ ...tokens, extra: 'x' });
+    await expect(service.refresh('old')).resolves.toEqual(tokens);
+    expect(tokenService.refresh).toHaveBeenCalledWith('old');
+  });
+
+  it('refresh maps a RefreshTokenError to 401', async () => {
+    tokenService.refresh.mockRejectedValue(new RefreshTokenError('reused'));
+    await expect(service.refresh('old')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
+  it('refresh rethrows unexpected errors', async () => {
+    const boom = new Error('db down');
+    tokenService.refresh.mockRejectedValue(boom);
+    await expect(service.refresh('old')).rejects.toBe(boom);
+  });
+
+  it('logout revokes and resolves even when the token is unknown', async () => {
+    tokenService.revoke.mockResolvedValue(false);
+    await expect(service.logout('garbage')).resolves.toBeUndefined();
+    expect(tokenService.revoke).toHaveBeenCalledWith('garbage');
   });
 });

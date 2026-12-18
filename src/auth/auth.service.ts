@@ -1,8 +1,14 @@
-import { Injectable } from '@nestjs/common';
-import { TokenService } from '@nestjs/authentication';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { RefreshTokenError, TokenService } from '@nestjs/authentication';
 import { UsersRepository } from '../users/users.repository.js';
 import { MeResponseDto } from '../users/dto/me-response.dto.js';
 import { GoogleIdTokenVerifier } from './google/google-id-token.verifier.js';
+
+export type TokenPairResponse = {
+  accessToken: string;
+  expiresIn: number;
+  refreshToken: string;
+};
 
 export type GoogleSignInResponse = {
   accessToken: string;
@@ -33,5 +39,26 @@ export class AuthService {
       isNewUser: created,
       user: MeResponseDto.fromEntity(user),
     };
+  }
+
+  async refresh(refreshToken: string): Promise<TokenPairResponse> {
+    try {
+      const {
+        accessToken,
+        expiresIn,
+        refreshToken: next,
+      } = await this.tokens.refresh(refreshToken);
+      return { accessToken, expiresIn, refreshToken: next };
+    } catch (error) {
+      if (error instanceof RefreshTokenError) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+      throw error;
+    }
+  }
+
+  /** Always resolves: unknown tokens are not revealed (RFC 7009). */
+  async logout(refreshToken: string): Promise<void> {
+    await this.tokens.revoke(refreshToken);
   }
 }
